@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<!-- saved from url=(0173)file:///C:/Users/yp_wo/Downloads/%E6%96%87%E4%BB%B6%E6%8E%92%E7%89%88%E4%B8%8E%E5%AF%86%E7%A0%81%E5%8A%9F%E8%83%BD%20-%20Kimi_files/3571c5a6-b7bc-4bfc-8806-063f51dc0d0c.html -->
+<html lang="zh"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康數據系統 V2 - 增強版</title>
+    <script src="./INDEX_files/chart.umd.js.下載"></script>
+    <script src="./INDEX_files/tf.min.js.下載"></script>
+    <script src="./INDEX_files/jspdf.umd.min.js.下載"></script>
+    <script src="./INDEX_files/html2canvas.min.js.下載"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        .current-datetime {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 0.9em;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        .lang-switch {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        .lang-switch button {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 15px;
+            margin: 0 5px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .lang-switch button:hover, .lang-switch button.active {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        .main-content {
+            padding: 30px;
+        }
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #495057;
+            font-size: 0.9em;
+        }
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #28a745;
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+        }
+        .date-input-group {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #28a745;
+            margin-bottom: 20px;
+        }
+        .date-input-group label {
+            font-size: 1.1em;
+            color: #28a745;
+            font-weight: bold;
+        }
+        .date-input-group input[type="date"] {
+            font-size: 1.1em;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: #495057;
+            width: 100%;
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin: 25px 0;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .btn-save { background: #28a745; color: white; }
+        .btn-export { background: #007bff; color: white; }
+        .btn-pdf { background: #dc3545; color: white; }
+        .btn-print { background: #6f42c1; color: white; }
+        .btn-delete { background: #fd7e14; color: white; }
+        .ai-section {
+            background: linear-gradient(135deg, #e6ffe6, #f0fff0);
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .ai-section h2 {
+            color: #28a745;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .ai-section h2::before {
+            content: "🤖";
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        .diet-box {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 5px solid #28a745;
+            font-size: 1.1em;
+            line-height: 1.6;
+            min-height: 60px;
+        }
+        .chart-section {
+            margin: 30px 0;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            page-break-inside: avoid;
+        }
+        .chart-container h3 {
+            text-align: center;
+            color: #495057;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        .history-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .history-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .date-range-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .date-range-selector input[type="date"] {
+            padding: 8px;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+        .date-range-selector label {
+            font-weight: bold;
+            color: #856404;
+            font-size: 0.9em;
+        }
+        .delete-mode-toggle {
+            background: #fd7e14;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .delete-mode-toggle:hover {
+            background: #e55a00;
+            transform: translateY(-2px);
+        }
+        .delete-mode-toggle.active {
+            background: #dc3545;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .data-table th {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .data-table td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+        .data-table tr:hover {
+            background: #f8f9fa;
+            transform: scale(1.01);
+        }
+        .data-table tr.delete-mode {
+            background: #ffe6e6;
+            border: 2px dashed #dc3545;
+        }
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8em;
+            border-radius: 15px;
+            margin: 0 2px;
+        }
+        .btn-edit {
+            background: #17a2b8;
+            color: white;
+        }
+        .btn-delete-row {
+            background: #dc3545;
+            color: white;
+        }
+        .abnormal {
+            color: #dc3545;
+            font-weight: bold;
+            background: #ffe6e6;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            min-width: 120px;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            color: #28a745;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .loading.show {
+            display: block;
+        }
+        .password-section {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        .password-hint {
+            font-size: 0.8em;
+            color: #856404;
+            margin-left: 10px;
+        }
+        .password-section input {
+            padding: 10px;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            margin: 0 10px;
+            width: 200px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            .main-content {
+                padding: 20px;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            .history-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .date-range-selector {
+                flex-direction: column;
+                width: 100%;
+            }
+            .data-table {
+                font-size: 0.8em;
+            }
+            .data-table th, .data-table td {
+                padding: 8px 5px;
+            }
+        }
+        
+        @media print {
+            body { 
+                background: white; 
+                padding: 0;
+            }
+            .container { 
+                box-shadow: none; 
+                border-radius: 0;
+                max-width: 100%;
+            }
+            .button-group, .history-controls, .lang-switch, .ai-section, .delete-mode-toggle, .password-section, .date-range-selector, .current-datetime {
+                display: none !important;
+            }
+            .chart-container {
+                page-break-inside: avoid;
+                margin: 10px 0;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+            .chart-container canvas {
+                max-width: 100% !important;
+                height: auto !important;
+            }
+            .header {
+                background: white !important;
+                color: #333 !important;
+                padding: 10px !important;
+            }
+            .header h1, .header p {
+                text-shadow: none !important;
+                color: #333 !important;
+            }
+            .form-section, .history-section {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+            .data-table {
+                box-shadow: none !important;
+                font-size: 10pt !important;
+            }
+            .data-table th {
+                background: #f0f0f0 !important;
+                color: #333 !important;
+            }
+        }
+    </style>
+<!--<base target="_blank">--><!--<base href="." target="_blank">--><base href="." target="_blank">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="current-datetime" id="currentDatetime">2025-11-29 13:53:16</div>
+            <div class="lang-switch">
+                <button onclick="setLang(&#39;zh&#39;)" id="btn-zh">中文</button>
+                <button onclick="setLang(&#39;en&#39;)" class="active" id="btn-en">English</button>
+            </div>
+            <h1 data-i18n="title">Health Data System V2</h1>
+            <p data-i18n="subtitle">AI Diet Advice + Data Prediction + Complete Data Management</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="form-section">
+                <div class="date-input-group">
+                    <label for="dateInput" data-i18n="selectDate">Select Date:</label>
+                    <input type="date" id="dateInput">
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label data-i18n="weight">Weight (kg)</label>
+                        <input type="number" step="0.1" id="weight" placeholder="e.g., 65.5">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="sysBP">Systolic BP</label>
+                        <input type="number" id="sysBP" placeholder="e.g., 120">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="diaBP">Diastolic BP</label>
+                        <input type="number" id="diaBP" placeholder="e.g., 80">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="heartRate">Heart Rate</label>
+                        <input type="number" id="heartRate" placeholder="e.g., 72">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="sugar1">Fasting Glucose</label>
+                        <input type="number" step="0.1" id="sugar1" placeholder="e.g., 5.5">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="sugar2">Pre-Lunch Glucose</label>
+                        <input type="number" step="0.1" id="sugar2" placeholder="e.g., 6.0">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="sugar3">Post-Lunch Glucose</label>
+                        <input type="number" step="0.1" id="sugar3" placeholder="e.g., 7.5">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="sugar4">Pre-Dinner Glucose</label>
+                        <input type="number" step="0.1" id="sugar4" placeholder="e.g., 6.2">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="sugar5">Post-Dinner Glucose</label>
+                        <input type="number" step="0.1" id="sugar5" placeholder="e.g., 8.0">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="insulin">Insulin Dose</label>
+                        <input type="text" id="insulin" placeholder="e.g., 10 units">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="notes">Notes</label>
+                        <input type="text" id="notes" placeholder="e.g., Exercise 30min">
+                    </div>
+                </div>
+                
+                <div class="password-section">
+                    <label for="passwordInput" style="font-weight: bold; color: #856404;">🔒 Operation Password:</label>
+                    <input type="password" id="passwordInput" placeholder="Enter password for protected actions">
+                    <span class="password-hint">CHEUNG FAT T</span>
+                </div>
+                
+                <div class="loading" id="loadingAI">
+                    <span data-i18n="trainingAI">🤖 AI is training model...</span>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-save" onclick="saveData()" data-i18n="save">Save Data</button>
+                    <button class="btn btn-export" onclick="exportCSV()" data-i18n="exportCSV">Export CSV</button>
+                    <button class="btn btn-export" onclick="downloadJSON()" data-i18n="backupJSON">Backup JSON</button>
+                    <button class="btn btn-export" onclick="uploadJSON()" data-i18n="restoreJSON">Restore JSON</button>
+                    <button class="btn btn-export" onclick="importCSV()" data-i18n="importCSV">Import CSV</button>
+                    <button class="btn btn-pdf" onclick="exportDoctorPDF()" data-i18n="doctorPDF">Doctor Report PDF</button>
+                    <button class="btn btn-print" onclick="printCharts()" data-i18n="print">Print Report</button>
+                </div>
+                
+                <input type="file" id="fileInput" accept=".json" style="display:none" onchange="handleFile(this)">
+                <input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="handleCSVFile(this)">
+            </div>
+            
+            <div class="ai-section">
+                <h2 data-i18n="aiAdviceTitle">🤖 AI Diet Advice</h2>
+                <div id="dietAdvice" class="diet-box" data-i18n="aiAdvicePlaceholder">🤖 AI: Enter fasting glucose and weight for personalized advice.</div>
+            </div>
+            
+            <div class="stats-bar" id="statsBar">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalRecords">50</div>
+                    <div class="stat-label" data-i18n="totalRecords">Total Records</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="avgWeight">139.8</div>
+                    <div class="stat-label" data-i18n="avgWeight">Avg Weight</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="avgSugar">7.4</div>
+                    <div class="stat-label" data-i18n="avgSugar">Avg Glucose</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="abnormalCount">23</div>
+                    <div class="stat-label" data-i18n="abnormalCount">Abnormal Values</div>
+                </div>
+            </div>
+            
+            <div class="chart-section">
+                <div class="chart-container">
+                    <h3 data-i18n="sugarChartTitle">Blood Glucose Trend (AI Prediction)</h3>
+                    <canvas id="sugarChart" style="box-sizing: border-box; display: block; height: 550px; width: 1100px;" width="1100" height="550"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3 data-i18n="bpChartTitle">Blood Pressure Trend</h3>
+                    <canvas id="bpChart" style="box-sizing: border-box; display: block; height: 550px; width: 1100px;" width="1100" height="550"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3 data-i18n="weightChartTitle">Weight &amp; Heart Rate Trend</h3>
+                    <canvas id="weightChart" style="box-sizing: border-box; display: block; height: 550px; width: 1100px;" width="1100" height="550"></canvas>
+                </div>
+            </div>
+            
+            <div class="history-section">
+                <div class="history-controls">
+                    <h2 data-i18n="historyTitle">📊 History Data</h2>
+                    <div class="date-range-selector">
+                        <label for="startDate" data-i18n="startDate">Start Date:</label>
+                        <input type="date" id="startDate">
+                        <label for="endDate" data-i18n="endDate">End Date:</label>
+                        <input type="date" id="endDate">
+                        <button class="btn btn-pdf" onclick="exportDoctorPDF()" data-i18n="doctorPDF">Doctor Report PDF</button>
+                    </div>
+                    <button class="delete-mode-toggle" id="deleteModeToggle" onclick="toggleDeleteMode()" data-i18n="toggleDeleteMode">Enable Delete Mode</button>
+                </div>
+                
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="dataTable">
+                        <thead>
+                            <tr>
+                                <th data-i18n="date">Date</th>
+                                <th data-i18n="weight">Weight (kg)</th>
+                                <th data-i18n="sysBP">Systolic BP</th>
+                                <th data-i18n="diaBP">Diastolic BP</th>
+                                <th data-i18n="heartRate">Heart Rate</th>
+                                <th data-i18n="sugar1">Fasting Glucose</th>
+                                <th data-i18n="sugar2">Pre-Lunch Glucose</th>
+                                <th data-i18n="sugar3">Post-Lunch Glucose</th>
+                                <th data-i18n="sugar4">Pre-Dinner Glucose</th>
+                                <th data-i18n="sugar5">Post-Dinner Glucose</th>
+                                <th data-i18n="insulin">Insulin Dose</th>
+                                <th data-i18n="notes">Notes</th>
+                                <th data-i18n="operation">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr>
+                    <td>2025/11/28</td>
+                    <td>134.2</td>
+                    <td class="">148</td>
+                    <td class="">81</td>
+                    <td class="">78</td>
+                    <td class="">5.3</td>
+                    <td class="">-</td>
+                    <td class="">-</td>
+                    <td class="">-</td>
+                    <td class="">-</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/28&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/27</td>
+                    <td>135</td>
+                    <td class="">139</td>
+                    <td class="">83</td>
+                    <td class="">83</td>
+                    <td class="">8.2</td>
+                    <td class="">11.5</td>
+                    <td class="">7.3</td>
+                    <td class="">8.6</td>
+                    <td class="">4.9</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/27&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/26</td>
+                    <td>134.6</td>
+                    <td class="">146</td>
+                    <td class="">66</td>
+                    <td class="">76</td>
+                    <td class="">9.7</td>
+                    <td class="">5.7</td>
+                    <td class="">7.3</td>
+                    <td class="">6.1</td>
+                    <td class="">10.4</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/26&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/25</td>
+                    <td>133.8</td>
+                    <td class="">143</td>
+                    <td class="">70</td>
+                    <td class="">84</td>
+                    <td class="">9.7</td>
+                    <td class="">8.2</td>
+                    <td class="">9.2</td>
+                    <td class="">6.6</td>
+                    <td class="">11.2</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/25&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/24</td>
+                    <td>134.4</td>
+                    <td class="">141</td>
+                    <td class="">70</td>
+                    <td class="">77</td>
+                    <td class="">8.6</td>
+                    <td class="">6.2</td>
+                    <td class="">10.8</td>
+                    <td class="">6.4</td>
+                    <td class="">12.3</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/24&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/23</td>
+                    <td>136</td>
+                    <td class="">155</td>
+                    <td class="">62</td>
+                    <td class="">81</td>
+                    <td class="">6.4</td>
+                    <td class="">6.3</td>
+                    <td class="">9.7</td>
+                    <td class="">7.8</td>
+                    <td class="">11</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/23&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/22</td>
+                    <td>136</td>
+                    <td class="">152</td>
+                    <td class="">68</td>
+                    <td class="">78</td>
+                    <td class="abnormal">3.6 ⚠️</td>
+                    <td class="">7.2</td>
+                    <td class="">9.7</td>
+                    <td class="">6</td>
+                    <td class="">8.8</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/22&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/21</td>
+                    <td>136.4</td>
+                    <td class="">153</td>
+                    <td class="">68</td>
+                    <td class="">76</td>
+                    <td class="">5.1</td>
+                    <td class="">8.7</td>
+                    <td class="">7.8</td>
+                    <td class="">5.6</td>
+                    <td class="">12.8</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/21&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/20</td>
+                    <td>136.8</td>
+                    <td class="">142</td>
+                    <td class="">71</td>
+                    <td class="">75</td>
+                    <td class="">6</td>
+                    <td class="">6.5</td>
+                    <td class="">4.6</td>
+                    <td class="abnormal">3.6 ⚠️</td>
+                    <td class="">5</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/20&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/19</td>
+                    <td>136.6</td>
+                    <td class="">158</td>
+                    <td class="">75</td>
+                    <td class="">77</td>
+                    <td class="">5.9</td>
+                    <td class="">7.6</td>
+                    <td class="">8.6</td>
+                    <td class="">6.2</td>
+                    <td class="">6.7</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/19&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/18</td>
+                    <td>137</td>
+                    <td class="">154</td>
+                    <td class="">71</td>
+                    <td class="">77</td>
+                    <td class="">7.9</td>
+                    <td class="">10.3</td>
+                    <td class="">8.9</td>
+                    <td class="">6.3</td>
+                    <td class="">8.1</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/18&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/17</td>
+                    <td>137.4</td>
+                    <td class="">156</td>
+                    <td class="">72</td>
+                    <td class="">74</td>
+                    <td class="">6.5</td>
+                    <td class="">6.4</td>
+                    <td class="">8.6</td>
+                    <td class="">6.2</td>
+                    <td class="">7.3</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/17&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/16</td>
+                    <td>137.6</td>
+                    <td class="">156</td>
+                    <td class="">70</td>
+                    <td class="">74</td>
+                    <td class="">6.8</td>
+                    <td class="">7.3</td>
+                    <td class="">8.1</td>
+                    <td class="">9</td>
+                    <td class="">6.9</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/16&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/15</td>
+                    <td>138.2</td>
+                    <td class="">152</td>
+                    <td class="">74</td>
+                    <td class="">89</td>
+                    <td class="">6.3</td>
+                    <td class="">5.9</td>
+                    <td class="">7.9</td>
+                    <td class="">9.8</td>
+                    <td class="">11.9</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/15&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/14</td>
+                    <td>139.4</td>
+                    <td class="">148</td>
+                    <td class="">73</td>
+                    <td class="">76</td>
+                    <td class="">4.8</td>
+                    <td class="">8.6</td>
+                    <td class="">7.2</td>
+                    <td class="">6.7</td>
+                    <td class="">7.2</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/14&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/13</td>
+                    <td>140.2</td>
+                    <td class="">158</td>
+                    <td class="">68</td>
+                    <td class="">76</td>
+                    <td class="">5</td>
+                    <td class="">4.6</td>
+                    <td class="">7</td>
+                    <td class="">5.7</td>
+                    <td class="">8.6</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/13&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/12</td>
+                    <td>139.2</td>
+                    <td class="">157</td>
+                    <td class="">75</td>
+                    <td class="">77</td>
+                    <td class="">4.4</td>
+                    <td class="">6.9</td>
+                    <td class="">8</td>
+                    <td class="">5.7</td>
+                    <td class="">8.5</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/12&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/11</td>
+                    <td>140.2</td>
+                    <td class="">153</td>
+                    <td class="">68</td>
+                    <td class="">80</td>
+                    <td class="">7</td>
+                    <td class="">7.1</td>
+                    <td class="">6.5</td>
+                    <td class="">7.1</td>
+                    <td class="">10</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/11&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/10</td>
+                    <td>139.8</td>
+                    <td class="">151</td>
+                    <td class="">75</td>
+                    <td class="">79</td>
+                    <td class="">5.3</td>
+                    <td class="">8.5</td>
+                    <td class="">9.4</td>
+                    <td class="">7.1</td>
+                    <td class="">9.8</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/10&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/09</td>
+                    <td>140.4</td>
+                    <td class="">147</td>
+                    <td class="">74</td>
+                    <td class="">79</td>
+                    <td class="">5.5</td>
+                    <td class="">7.7</td>
+                    <td class="">9.5</td>
+                    <td class="">7.2</td>
+                    <td class="">10.7</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/09&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/08</td>
+                    <td>141.2</td>
+                    <td class="">150</td>
+                    <td class="">74</td>
+                    <td class="">80</td>
+                    <td class="abnormal">3.4 ⚠️</td>
+                    <td class="">7.6</td>
+                    <td class="">8.1</td>
+                    <td class="">8.7</td>
+                    <td class="">7</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/08&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/07</td>
+                    <td>141</td>
+                    <td class="">144</td>
+                    <td class="">68</td>
+                    <td class="">85</td>
+                    <td class="">4.1</td>
+                    <td class="">7.5</td>
+                    <td class="">8.6</td>
+                    <td class="">8.2</td>
+                    <td class="">8.2</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/07&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/06</td>
+                    <td>141.8</td>
+                    <td class="">155</td>
+                    <td class="">66</td>
+                    <td class="">82</td>
+                    <td class="abnormal">3.8 ⚠️</td>
+                    <td class="">9.6</td>
+                    <td class="">8.9</td>
+                    <td class="">7.3</td>
+                    <td class="">9.1</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/06&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/05</td>
+                    <td>140.8</td>
+                    <td class="">145</td>
+                    <td class="">68</td>
+                    <td class="">86</td>
+                    <td class="abnormal">3.8 ⚠️</td>
+                    <td class="">8.4</td>
+                    <td class="">8.2</td>
+                    <td class="">10.7</td>
+                    <td class="">10.6</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/05&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/04</td>
+                    <td>140.2</td>
+                    <td class="">157</td>
+                    <td class="">70</td>
+                    <td class="">83</td>
+                    <td class="">8.8</td>
+                    <td class="">5.9</td>
+                    <td class="">6</td>
+                    <td class="">5.9</td>
+                    <td class="">9.7</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/04&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/03</td>
+                    <td>141.4</td>
+                    <td class="">144</td>
+                    <td class="">65</td>
+                    <td class="">80</td>
+                    <td class="">7.7</td>
+                    <td class="">9.3</td>
+                    <td class="">9</td>
+                    <td class="">4.1</td>
+                    <td class="">7.9</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/03&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/02</td>
+                    <td>141.2</td>
+                    <td class="">141</td>
+                    <td class="">68</td>
+                    <td class="">80</td>
+                    <td class="">8</td>
+                    <td class="">7</td>
+                    <td class="">6.8</td>
+                    <td class="">6</td>
+                    <td class="">9.5</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/02&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/11/01</td>
+                    <td>142</td>
+                    <td class="">147</td>
+                    <td class="">64</td>
+                    <td class="">74</td>
+                    <td class="">7.8</td>
+                    <td class="">6</td>
+                    <td class="">7.6</td>
+                    <td class="">6</td>
+                    <td class="">7.2</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/11/01&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/31</td>
+                    <td>142</td>
+                    <td class="">149</td>
+                    <td class="">66</td>
+                    <td class="">77</td>
+                    <td class="">7.3</td>
+                    <td class="">7.9</td>
+                    <td class="">7.2</td>
+                    <td class="">7.1</td>
+                    <td class="">9.5</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/31&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/30</td>
+                    <td>142.6</td>
+                    <td class="">140</td>
+                    <td class="">63</td>
+                    <td class="">77</td>
+                    <td class="">5.8</td>
+                    <td class="">5.3</td>
+                    <td class="">5.9</td>
+                    <td class="">5.4</td>
+                    <td class="">6</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/30&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/29</td>
+                    <td>140</td>
+                    <td class="">147</td>
+                    <td class="">67</td>
+                    <td class="">78</td>
+                    <td class="">5.8</td>
+                    <td class="">7.9</td>
+                    <td class="">4.6</td>
+                    <td class="">7.8</td>
+                    <td class="">5.2</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/29&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/28</td>
+                    <td>141.2</td>
+                    <td class="">144</td>
+                    <td class="">64</td>
+                    <td class="">78</td>
+                    <td class="">6</td>
+                    <td class="">8.3</td>
+                    <td class="abnormal">3.6 ⚠️</td>
+                    <td class="">4.7</td>
+                    <td class="">6.2</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/28&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/27</td>
+                    <td>138.4</td>
+                    <td class="">138</td>
+                    <td class="abnormal">59 ⚠️</td>
+                    <td class="">77</td>
+                    <td class="">7.2</td>
+                    <td class="">5.3</td>
+                    <td class="abnormal">3.7 ⚠️</td>
+                    <td class="">6.5</td>
+                    <td class="">6.2</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/27&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/26</td>
+                    <td>139</td>
+                    <td class="">138</td>
+                    <td class="">63</td>
+                    <td class="">77</td>
+                    <td class="">5.2</td>
+                    <td class="">4.5</td>
+                    <td class="">7.3</td>
+                    <td class="">6.9</td>
+                    <td class="">9.1</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/26&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/25</td>
+                    <td>138.4</td>
+                    <td class="">146</td>
+                    <td class="">61</td>
+                    <td class="">81</td>
+                    <td class="abnormal">3.7 ⚠️</td>
+                    <td class="">8.3</td>
+                    <td class="">6.1</td>
+                    <td class="">5.9</td>
+                    <td class="">6.1</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/25&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/24</td>
+                    <td>138.8</td>
+                    <td class="">139</td>
+                    <td class="">65</td>
+                    <td class="">79</td>
+                    <td class="abnormal">3.8 ⚠️</td>
+                    <td class="">7</td>
+                    <td class="">7.1</td>
+                    <td class="">9.1</td>
+                    <td class="">9</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/24&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/23</td>
+                    <td>137.4</td>
+                    <td class="">143</td>
+                    <td class="">60</td>
+                    <td class="">86</td>
+                    <td class="">4.3</td>
+                    <td class="">11.4</td>
+                    <td class="">7</td>
+                    <td class="">6.6</td>
+                    <td class="">6.5</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/23&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/22</td>
+                    <td>138.4</td>
+                    <td class="">144</td>
+                    <td class="">68</td>
+                    <td class="">86</td>
+                    <td class="">6.3</td>
+                    <td class="">5.1</td>
+                    <td class="">6.4</td>
+                    <td class="">5.6</td>
+                    <td class="">5.9</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/22&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/21</td>
+                    <td>139</td>
+                    <td class="">135</td>
+                    <td class="">72</td>
+                    <td class="">78</td>
+                    <td class="">7.6</td>
+                    <td class="">8.4</td>
+                    <td class="">9.6</td>
+                    <td class="">4.3</td>
+                    <td class="">8.3</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/21&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/20</td>
+                    <td>141.6</td>
+                    <td class="">146</td>
+                    <td class="">65</td>
+                    <td class="">76</td>
+                    <td class="">6</td>
+                    <td class="">5.4</td>
+                    <td class="">5.7</td>
+                    <td class="">9.2</td>
+                    <td class="">11.1</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/20&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/19</td>
+                    <td>139.6</td>
+                    <td class="">138</td>
+                    <td class="">60</td>
+                    <td class="">75</td>
+                    <td class="">5.8</td>
+                    <td class="">7.6</td>
+                    <td class="">4.7</td>
+                    <td class="">7.5</td>
+                    <td class="">5.9</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/19&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/18</td>
+                    <td>140.8</td>
+                    <td class="">148</td>
+                    <td class="">68</td>
+                    <td class="">74</td>
+                    <td class="">5.8</td>
+                    <td class="">6.8</td>
+                    <td class="">9.3</td>
+                    <td class="">5.2</td>
+                    <td class="">9.7</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/18&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/17</td>
+                    <td>141.8</td>
+                    <td class="">152</td>
+                    <td class="">67</td>
+                    <td class="">74</td>
+                    <td class="">3.9</td>
+                    <td class="">7.3</td>
+                    <td class="">13.1</td>
+                    <td class="">6.1</td>
+                    <td class="">6</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/17&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/16</td>
+                    <td>143</td>
+                    <td class="">158</td>
+                    <td class="">71</td>
+                    <td class="">77</td>
+                    <td class="">4.3</td>
+                    <td class="">6.5</td>
+                    <td class="">9.6</td>
+                    <td class="">6.6</td>
+                    <td class="">10.1</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/16&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/15</td>
+                    <td>144.8</td>
+                    <td class="abnormal">166 ⚠️</td>
+                    <td class="">67</td>
+                    <td class="">77</td>
+                    <td class="">5.5</td>
+                    <td class="">5.7</td>
+                    <td class="">5.5</td>
+                    <td class="">6.3</td>
+                    <td class="">7.5</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/15&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/14</td>
+                    <td>144.2</td>
+                    <td class="">146</td>
+                    <td class="">67</td>
+                    <td class="">77</td>
+                    <td class="">8</td>
+                    <td class="">9.7</td>
+                    <td class="">9.2</td>
+                    <td class="">10.1</td>
+                    <td class="">12.3</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/14&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/13</td>
+                    <td>144.2</td>
+                    <td class="">153</td>
+                    <td class="">67</td>
+                    <td class="">74</td>
+                    <td class="">6</td>
+                    <td class="">6</td>
+                    <td class="">7.8</td>
+                    <td class="">12.8</td>
+                    <td class="abnormal">16.7 ⚠️</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/13&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/12</td>
+                    <td>144.4</td>
+                    <td class="">146</td>
+                    <td class="">69</td>
+                    <td class="">72</td>
+                    <td class="">5.1</td>
+                    <td class="">7.9</td>
+                    <td class="">7.4</td>
+                    <td class="">13.7</td>
+                    <td class="">14.2</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/12&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/11</td>
+                    <td>146.8</td>
+                    <td class="">153</td>
+                    <td class="">65</td>
+                    <td class="">79</td>
+                    <td class="abnormal">3.7 ⚠️</td>
+                    <td class="">7.2</td>
+                    <td class="">6.8</td>
+                    <td class="">9.5</td>
+                    <td class="">9.6</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/11&#39;)">✏️</button>
+                        
+                    </td>
+                </tr><tr>
+                    <td>2025/10/10</td>
+                    <td>148.8</td>
+                    <td class="">148</td>
+                    <td class="">65</td>
+                    <td class="">75</td>
+                    <td class="">5.2</td>
+                    <td class="">5.7</td>
+                    <td class="">9.1</td>
+                    <td class="">11.6</td>
+                    <td class="">12.2</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData(&#39;2025/10/10&#39;)">✏️</button>
+                        
+                    </td>
+                </tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 完整的國際化支援
+        const i18n = {
+            zh: {
+                title: "健康數據系統 V2",
+                subtitle: "AI 飲食建議 + 數據預測 + 完整數據管理",
+                selectDate: "選擇日期：",
+                weight: "體重 (kg)",
+                sysBP: "上壓",
+                diaBP: "下壓",
+                heartRate: "心跳",
+                sugar1: "空腹血糖",
+                sugar2: "午前血糖",
+                sugar3: "午後血糖",
+                sugar4: "晚前血糖",
+                sugar5: "晚後血糖",
+                insulin: "胰島素劑量",
+                notes: "備註",
+                save: "儲存資料",
+                exportCSV: "匯出 CSV",
+                backupJSON: "備份 JSON",
+                restoreJSON: "還原 JSON",
+                importCSV: "匯入 CSV",
+                doctorPDF: "醫生報告 PDF",
+                print: "列印報表",
+                aiAdviceTitle: "🤖 AI 飲食建議",
+                aiAdvicePlaceholder: "請輸入空腹血糖與體重，系統將提供個人化建議。",
+                sugarChartTitle: "血糖趨勢圖（含AI預測）",
+                bpChartTitle: "血壓趨勢圖",
+                weightChartTitle: "體重與心跳趨勢圖",
+                historyTitle: "📊 歷史資料",
+                toggleDeleteMode: "開啟刪除模式",
+                date: "日期",
+                operation: "操作",
+                totalRecords: "總記錄數",
+                avgWeight: "平均體重",
+                avgSugar: "平均血糖",
+                abnormalCount: "異常數值",
+                deleteConfirm: "確定要刪除這筆記錄嗎？",
+                deleteSuccess: "刪除成功！",
+                deleteModeOn: "關閉刪除模式",
+                deleteModeOff: "開啟刪除模式",
+                abnormal: "異常",
+                saveSuccess: "儲存成功！",
+                noData: "尚無資料",
+                restoreOk: "還原成功！",
+                invalidFile: "檔案格式無效！",
+                trainingAI: "🤖 AI 正在訓練模型中...",
+                doctorReportTitle: "Doctor Report - Health Data Table",
+                reportDateRange: "報告日期範圍",
+                to: "至",
+                chartTitleSugar: "Blood Glucose Trend & AI Prediction",
+                chartTitleBP: "Blood Pressure Trend",
+                chartTitleWeight: "Weight & Heart Rate Trend",
+                passwordRequired: "請輸入操作密碼！",
+                wrongPassword: "密碼錯誤！請重新輸入。",
+                statsTitle: "統計摘要",
+                importCSVOk: "CSV匯入成功！",
+                startDate: "開始日期",
+                endDate: "結束日期"
+            },
+            en: {
+                title: "Health Data System V2",
+                subtitle: "AI Diet Advice + Data Prediction + Complete Data Management",
+                selectDate: "Select Date:",
+                weight: "Weight (kg)",
+                sysBP: "Systolic BP",
+                diaBP: "Diastolic BP",
+                heartRate: "Heart Rate",
+                sugar1: "Fasting Glucose",
+                sugar2: "Pre-Lunch Glucose",
+                sugar3: "Post-Lunch Glucose",
+                sugar4: "Pre-Dinner Glucose",
+                sugar5: "Post-Dinner Glucose",
+                insulin: "Insulin Dose",
+                notes: "Notes",
+                save: "Save Data",
+                exportCSV: "Export CSV",
+                backupJSON: "Backup JSON",
+                restoreJSON: "Restore JSON",
+                importCSV: "Import CSV",
+                doctorPDF: "Doctor Report PDF",
+                print: "Print Report",
+                aiAdviceTitle: "🤖 AI Diet Advice",
+                aiAdvicePlaceholder: "Enter fasting glucose and weight for personalized advice.",
+                sugarChartTitle: "Blood Glucose Trend (AI Prediction)",
+                bpChartTitle: "Blood Pressure Trend",
+                weightChartTitle: "Weight & Heart Rate Trend",
+                historyTitle: "📊 History Data",
+                toggleDeleteMode: "Enable Delete Mode",
+                date: "Date",
+                operation: "Action",
+                totalRecords: "Total Records",
+                avgWeight: "Avg Weight",
+                avgSugar: "Avg Glucose",
+                abnormalCount: "Abnormal Values",
+                deleteConfirm: "Are you sure you want to delete this record?",
+                deleteSuccess: "Deleted successfully!",
+                deleteModeOn: "Disable Delete Mode",
+                deleteModeOff: "Enable Delete Mode",
+                abnormal: "Abnormal",
+                saveSuccess: "Saved successfully!",
+                noData: "No Data",
+                restoreOk: "Restore successful!",
+                invalidFile: "Invalid file format!",
+                trainingAI: "🤖 AI is training model...",
+                doctorReportTitle: "Doctor Report - Health Data Table",
+                reportDateRange: "Report Date Range",
+                to: "to",
+                chartTitleSugar: "Blood Glucose Trend & AI Prediction",
+                chartTitleBP: "Blood Pressure Trend",
+                chartTitleWeight: "Weight & Heart Rate Trend",
+                passwordRequired: "Please enter operation password!",
+                wrongPassword: "Wrong password! Please try again.",
+                statsTitle: "Statistics Summary",
+                importCSVOk: "CSV imported successfully!",
+                startDate: "Start Date",
+                endDate: "End Date"
+            }
+        };
+        
+        let LANG = 'en';
+        let deleteMode = false;
+        let sugarChart, bpChart, weightChart;
+        let chartsInitialized = false;
+        const PROTECTED_PASSWORD = '24320671';
+        
+        // 统一ISO日期格式处理 - 直接返回原格式
+        function formatDateForDisplay(dateStr) {
+            if (!dateStr) return '-';
+            return dateStr; // 保持 YYYY-MM-DD 格式
+        }
+        
+        function updateDateTime() {
+            const now = new Date();
+            const dateTimeStr = now.toLocaleString('en-CA', { // 使用加拿大格式獲取 YYYY-MM-DD
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).replace(',', '');
+            document.getElementById('currentDatetime').textContent = dateTimeStr;
+        }
+        
+        function setLang(l) {
+            LANG = l;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.getAttribute('data-i18n');
+                if (i18n[LANG][k]) {
+                    if (el.tagName === 'INPUT' && el.type !== 'button') {
+                        el.placeholder = i18n[LANG][k];
+                    } else {
+                        el.textContent = i18n[LANG][k];
+                    }
+                }
+            });
+            
+            document.querySelectorAll('.lang-switch button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${l}`).classList.add('active');
+            
+            const toggleBtn = document.getElementById('deleteModeToggle');
+            if (toggleBtn) {
+                toggleBtn.textContent = deleteMode ? i18n[LANG].deleteModeOn : i18n[LANG].deleteModeOff;
+            }
+            
+            renderTable();
+            if (chartsInitialized) {
+                updateCharts();
+            }
+            generateDietAdvice();
+            updateStats();
+        }
+        
+        const today = new Date();
+        const todayStr = today.toISOString().split('T')[0];
+        document.getElementById('dateInput').value = todayStr;
+        
+        const oneMonthAgo = new Date(today);
+        oneMonthAgo.setMonth(today.getMonth() - 1);
+        document.getElementById('startDate').value = oneMonthAgo.toISOString().split('T')[0];
+        document.getElementById('endDate').value = todayStr;
+        
+        function loadData() {
+            return JSON.parse(localStorage.getItem('healthData') || '[]');
+        }
+        
+        function saveDataToStorage(data) {
+            localStorage.setItem('healthData', JSON.stringify(data));
+        }
+        
+        function checkPassword() {
+            const password = document.getElementById('passwordInput').value;
+            if (!password) {
+                alert(i18n[LANG].passwordRequired);
+                return false;
+            }
+            if (password !== PROTECTED_PASSWORD) {
+                alert(i18n[LANG].wrongPassword);
+                document.getElementById('passwordInput').value = '';
+                return false;
+            }
+            return true;
+        }
+        
+        function saveData() {
+            if (!checkPassword()) return;
+            
+            const date = document.getElementById('dateInput').value;
+            if (!date) {
+                alert(i18n[LANG].selectDate);
+                return;
+            }
+            
+            const data = loadData();
+            const entry = { date };
+            
+            const fields = ["weight", "sysBP", "diaBP", "heartRate", "sugar1", "sugar2", "sugar3", "sugar4", "sugar5", "insulin", "notes"];
+            fields.forEach(f => entry[f] = document.getElementById(f).value.trim() || '');
+            
+            const idx = data.findIndex(d => d.date === date);
+            if (idx >= 0) {
+                data[idx] = entry;
+            } else {
+                data.push(entry);
+            }
+            
+            saveDataToStorage(data);
+            alert(i18n[LANG].saveSuccess);
+            renderTable();
+            updateCharts();
+            generateDietAdvice();
+            updateStats();
+            clearForm();
+        }
+        
+        function clearForm() {
+            const fields = ["weight", "sysBP", "diaBP", "heartRate", "sugar1", "sugar2", "sugar3", "sugar4", "sugar5", "insulin", "notes"];
+            fields.forEach(f => document.getElementById(f).value = '');
+        }
+        
+        function toggleDeleteMode() {
+            if (!checkPassword()) return;
+            
+            deleteMode = !deleteMode;
+            const btn = document.getElementById('deleteModeToggle');
+            btn.textContent = deleteMode ? i18n[LANG].deleteModeOn : i18n[LANG].deleteModeOff;
+            btn.classList.toggle('active', deleteMode);
+            
+            renderTable();
+        }
+        
+        function deleteData(date) {
+            if (!checkPassword()) return;
+            if (!confirm(i18n[LANG].deleteConfirm)) return;
+            
+            const data = loadData();
+            const filteredData = data.filter(d => d.date !== date);
+            saveDataToStorage(filteredData);
+            
+            alert(i18n[LANG].deleteSuccess);
+            renderTable();
+            updateCharts();
+            updateStats();
+        }
+        
+        function editData(date) {
+            if (!checkPassword()) return;
+            
+            const data = loadData();
+            const entry = data.find(d => d.date === date);
+            if (!entry) return;
+            
+            document.getElementById('dateInput').value = entry.date;
+            const fields = ["weight", "sysBP", "diaBP", "heartRate", "sugar1", "sugar2", "sugar3", "sugar4", "sugar5", "insulin", "notes"];
+            fields.forEach(f => document.getElementById(f).value = entry[f] || '');
+            
+            generateDietAdvice();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function downloadJSON() {
+            const data = loadData();
+            if (data.length === 0) {
+                alert(i18n[LANG].noData);
+                return;
+            }
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `health_backup_${todayStr}.json`;
+            a.click();
+        }
+        
+        function uploadJSON() {
+            if (!checkPassword()) return;
+            document.getElementById('fileInput').click();
+        }
+        
+        function handleFile(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const arr = JSON.parse(e.target.result);
+                    if (!Array.isArray(arr)) throw "Invalid";
+                    
+                    const isValid = arr.every(item => item.hasOwnProperty('date'));
+                    if (!isValid) throw "Invalid format";
+                    
+                    saveDataToStorage(arr);
+                    alert(i18n[LANG].restoreOk);
+                    renderTable();
+                    updateCharts();
+                    updateStats();
+                } catch {
+                    alert(i18n[LANG].invalidFile);
+                }
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+        
+        function importCSV() {
+            if (!checkPassword()) return;
+            document.getElementById('csvFileInput').click();
+        }
+        
+        function handleCSVFile(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const csv = e.target.result;
+                    const lines = csv.split('\n').filter(line => line.trim());
+                    
+                    if (lines.length < 2) {
+                        alert('CSV file has no data!');
+                        return;
+                    }
+                    
+                    const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+                    const data = loadData();
+                    let importCount = 0;
+                    
+                    const headerMap = {
+                        'date': 'date', 'Date': 'date',
+                        'weight': 'weight', 'Weight': 'weight', 'Weight(kg)': 'weight',
+                        'sysBP': 'sysBP', 'Systolic': 'sysBP', 'Systolic BP': 'sysBP',
+                        'diaBP': 'diaBP', 'Diastolic': 'diaBP', 'Diastolic BP': 'diaBP',
+                        'heartRate': 'heartRate', 'Heart Rate': 'heartRate', 'HR': 'heartRate',
+                        'sugar1': 'sugar1', 'Fasting Glucose': 'sugar1', 'Fasting': 'sugar1',
+                        'sugar2': 'sugar2', 'Pre-Lunch Glucose': 'sugar2', 'Pre-Lunch': 'sugar2',
+                        'sugar3': 'sugar3', 'Post-Lunch Glucose': 'sugar3', 'Post-Lunch': 'sugar3',
+                        'sugar4': 'sugar4', 'Pre-Dinner Glucose': 'sugar4', 'Pre-Dinner': 'sugar4',
+                        'sugar5': 'sugar5', 'Post-Dinner Glucose': 'sugar5', 'Post-Dinner': 'sugar5',
+                        'insulin': 'insulin', 'Insulin': 'insulin', 'Insulin Dose': 'insulin',
+                        'notes': 'notes', 'Notes': 'notes'
+                    };
+                    
+                    for (let i = 1; i < lines.length; i++) {
+                        const values = lines[i].split(',').map(v => v.trim().replace(/"/g, ''));
+                        if (values.length < headers.length) continue;
+                        
+                        const entry = {};
+                        headers.forEach((header, index) => {
+                            const field = headerMap[header];
+                            if (field && values[index]) {
+                                entry[field] = values[index];
+                            }
+                        });
+                        
+                        if (entry.date) {
+                            // 直接接受 ISO 格式，不再轉換
+                            const existingIndex = data.findIndex(d => d.date === entry.date);
+                            if (existingIndex >= 0) {
+                                data[existingIndex] = { ...data[existingIndex], ...entry };
+                            } else {
+                                data.push(entry);
+                            }
+                            importCount++;
+                        }
+                    }
+                    
+                    if (importCount > 0) {
+                        saveDataToStorage(data);
+                        alert(`${i18n[LANG].importCSVOk} Imported ${importCount} records.`);
+                        renderTable();
+                        updateCharts();
+                        updateStats();
+                    } else {
+                        alert('CSV format error or no valid data! Please use ISO date format (YYYY-MM-DD).');
+                    }
+                } catch (error) {
+                    alert('CSV parsing failed! Please check format.');
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+            input.value = '';
+        }
+        
+        async function trainModel(values) {
+            if (values.length < 4) return null;
+            
+            const xs = tf.tensor2d(Array.from({ length: values.length }, (_, i) => [i]));
+            const ys = tf.tensor2d(values, [values.length, 1]);
+            
+            const model = tf.sequential();
+            model.add(tf.layers.dense({ units: 8, inputShape: [1], activation: 'relu' }));
+            model.add(tf.layers.dense({ units: 1 }));
+            model.compile({ loss: 'meanSquaredError', optimizer: 'adam' });
+            
+            await model.fit(xs, ys, { epochs: 120, verbose: 0 });
+            return model;
+        }
+        
+        async function predictFuture(values, days = 7) {
+            const model = await trainModel(values);
+            if (!model) return [];
+            
+            const preds = [];
+            for (let i = 1; i <= days; i++) {
+                const res = model.predict(tf.tensor2d([[values.length + i - 1]]));
+                preds.push(res.dataSync()[0]);
+            }
+            return preds;
+        }
+        
+        function checkAbnormal(row) {
+            return {
+                sugar1: parseFloat(row.sugar1) > 15 || parseFloat(row.sugar1) < 3.9,
+                sugar2: parseFloat(row.sugar2) > 15 || parseFloat(row.sugar2) < 3.9,
+                sugar3: parseFloat(row.sugar3) > 15 || parseFloat(row.sugar3) < 3.9,
+                sugar4: parseFloat(row.sugar4) > 15 || parseFloat(row.sugar4) < 3.9,
+                sugar5: parseFloat(row.sugar5) > 15 || parseFloat(row.sugar5) < 3.9,
+                sysBP: parseFloat(row.sysBP) > 160 || parseFloat(row.sysBP) < 90,
+                diaBP: parseFloat(row.diaBP) > 100 || parseFloat(row.diaBP) < 60,
+                heartRate: parseFloat(row.heartRate) > 100 || parseFloat(row.heartRate) < 50
+            };
+        }
+        
+        function renderTable() {
+            const data = loadData();
+            const tbody = document.querySelector('#dataTable tbody');
+            tbody.innerHTML = '';
+            
+            if (data.length === 0) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td colspan="13" style="text-align:center;color:#999;padding:20px;" data-i18n="noData">No Data</td>`;
+                tbody.appendChild(tr);
+                return;
+            }
+            
+            data.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            data.forEach(row => {
+                const ab = checkAbnormal(row);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${formatDateForDisplay(row.date)}</td>
+                    <td>${row.weight || '-'}</td>
+                    <td class="${ab.sysBP ? 'abnormal' : ''}">${row.sysBP || '-'}${ab.sysBP ? ' ⚠️' : ''}</td>
+                    <td class="${ab.diaBP ? 'abnormal' : ''}">${row.diaBP || '-'}${ab.diaBP ? ' ⚠️' : ''}</td>
+                    <td class="${ab.heartRate ? 'abnormal' : ''}">${row.heartRate || '-'}${ab.heartRate ? ' ⚠️' : ''}</td>
+                    <td class="${ab.sugar1 ? 'abnormal' : ''}">${row.sugar1 || '-'}${ab.sugar1 ? ' ⚠️' : ''}</td>
+                    <td class="${ab.sugar2 ? 'abnormal' : ''}">${row.sugar2 || '-'}${ab.sugar2 ? ' ⚠️' : ''}</td>
+                    <td class="${ab.sugar3 ? 'abnormal' : ''}">${row.sugar3 || '-'}${ab.sugar3 ? ' ⚠️' : ''}</td>
+                    <td class="${ab.sugar4 ? 'abnormal' : ''}">${row.sugar4 || '-'}${ab.sugar4 ? ' ⚠️' : ''}</td>
+                    <td class="${ab.sugar5 ? 'abnormal' : ''}">${row.sugar5 || '-'}${ab.sugar5 ? ' ⚠️' : ''}</td>
+                    <td>${row.insulin || '-'}</td>
+                    <td>${row.notes || '-'}</td>
+                    <td>
+                        <button class="btn btn-small btn-edit" onclick="editData('${row.date}')">✏️</button>
+                        ${deleteMode ? `<button class="btn btn-small btn-delete-row" onclick="deleteData('${row.date}')">🗑️</button>` : ''}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        
+        function updateStats() {
+            const data = loadData();
+            const totalRecords = data.length;
+            
+            let totalWeight = 0, weightCount = 0;
+            let totalSugar = 0, sugarCount = 0;
+            let abnormalCount = 0;
+            
+            data.forEach(row => {
+                const weight = parseFloat(row.weight);
+                if (!isNaN(weight) && weight > 0) {
+                    totalWeight += weight;
+                    weightCount++;
+                }
+                
+                ['sugar1', 'sugar2', 'sugar3', 'sugar4', 'sugar5'].forEach(sugar => {
+                    const val = parseFloat(row[sugar]);
+                    if (!isNaN(val) && val > 0) {
+                        totalSugar += val;
+                        sugarCount++;
+                        if (val > 15 || val < 3.9) abnormalCount++;
+                    }
+                });
+                
+                const ab = checkAbnormal(row);
+                if (Object.values(ab).some(v => v)) abnormalCount++;
+            });
+            
+            document.getElementById('totalRecords').textContent = totalRecords;
+            document.getElementById('avgWeight').textContent = weightCount > 0 ? (totalWeight / weightCount).toFixed(1) : '-';
+            document.getElementById('avgSugar').textContent = sugarCount > 0 ? (totalSugar / sugarCount).toFixed(1) : '-';
+            document.getElementById('abnormalCount').textContent = abnormalCount;
+        }
+        
+        async function updateCharts() {
+            const data = loadData().sort((a, b) => new Date(a.date) - new Date(a.date));
+            const labels = data.map(d => formatDateForDisplay(d.date));
+            const sugarLabels = [...labels, ...Array(7).fill('Pred')];
+            
+            if (data.length === 0) {
+                if (sugarChart) { sugarChart.destroy(); sugarChart = null; }
+                if (bpChart) { bpChart.destroy(); bpChart = null; }
+                if (weightChart) { weightChart.destroy(); weightChart = null; }
+                return;
+            }
+            
+            document.getElementById('loadingAI').classList.add('show');
+            
+            const sugarDatasets = [
+                { label: LANG === 'zh' ? '空腹' : 'Fasting', data: data.map(d => parseFloat(d.sugar1) || null), borderColor: '#dc3545', backgroundColor: 'rgba(220, 53, 69, 0.1)', fill: false, tension: 0.1 },
+                { label: LANG === 'zh' ? '午前' : 'Pre-Lunch', data: data.map(d => parseFloat(d.sugar2) || null), borderColor: '#fd7e14', backgroundColor: 'rgba(253, 126, 20, 0.1)', fill: false, tension: 0.1 },
+                { label: LANG === 'zh' ? '午後' : 'Post-Lunch', data: data.map(d => parseFloat(d.sugar3) || null), borderColor: '#ffc107', backgroundColor: 'rgba(255, 193, 7, 0.1)', fill: false, tension: 0.1 },
+                { label: LANG === 'zh' ? '晚前' : 'Pre-Dinner', data: data.map(d => parseFloat(d.sugar4) || null), borderColor: '#28a745', backgroundColor: 'rgba(40, 167, 69, 0.1)', fill: false, tension: 0.1 },
+                { label: LANG === 'zh' ? '晚後' : 'Post-Dinner', data: data.map(d => parseFloat(d.sugar5) || null), borderColor: '#007bff', backgroundColor: 'rgba(0, 123, 255, 0.1)', fill: false, tension: 0.1 }
+            ];
+            
+            for (const ds of sugarDatasets) {
+                const validData = ds.data.filter(v => v !== null);
+                if (validData.length >= 4) {
+                    const future = await predictFuture(validData);
+                    ds.data = [...ds.data, ...future];
+                }
+            }
+            
+            if (sugarChart) sugarChart.destroy();
+            sugarChart = new Chart(document.getElementById('sugarChart'), {
+                type: 'line',
+                data: { labels: sugarLabels, datasets: sugarDatasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: i18n[LANG].chartTitleSugar
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 20
+                        }
+                    }
+                }
+            });
+            
+            const bpData = {
+                labels,
+                datasets: [
+                    { label: LANG === 'zh' ? '上壓' : 'Systolic', data: data.map(d => parseFloat(d.sysBP) || null), borderColor: '#dc3545', backgroundColor: 'rgba(220, 53, 69, 0.1)', fill: false, tension: 0.1 },
+                    { label: LANG === 'zh' ? '下壓' : 'Diastolic', data: data.map(d => parseFloat(d.diaBP) || null), borderColor: '#007bff', backgroundColor: 'rgba(0, 123, 255, 0.1)', fill: false, tension: 0.1 }
+                ]
+            };
+            
+            if (bpChart) bpChart.destroy();
+            bpChart = new Chart(document.getElementById('bpChart'), {
+                type: 'line',
+                data: bpData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: i18n[LANG].chartTitleBP
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 200
+                        }
+                    }
+                }
+            });
+            
+            const weightData = {
+                labels,
+                datasets: [
+                    { label: LANG === 'zh' ? '體重 (kg)' : 'Weight (kg)', data: data.map(d => parseFloat(d.weight) || null), borderColor: '#28a745', backgroundColor: 'rgba(40, 167, 69, 0.1)', fill: false, tension: 0.1, yAxisID: 'y' },
+                    { label: LANG === 'zh' ? '心跳 (bpm)' : 'Heart Rate (bpm)', data: data.map(d => parseFloat(d.heartRate) || null), borderColor: '#6f42c1', backgroundColor: 'rgba(111, 66, 193, 0.1)', fill: false, tension: 0.1, yAxisID: 'y1' }
+                ]
+            };
+            
+            if (weightChart) weightChart.destroy();
+            weightChart = new Chart(document.getElementById('weightChart'), {
+                type: 'line',
+                data: weightData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: i18n[LANG].chartTitleWeight
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left'
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            document.getElementById('loadingAI').classList.remove('show');
+            chartsInitialized = true;
+        }
+        
+        function generateDietAdvice() {
+            const sugar = parseFloat(document.getElementById('sugar1').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            let advice = '🤖 AI: ';
+            
+            if (!sugar || !weight) {
+                advice += i18n[LANG].aiAdvicePlaceholder;
+            } else if (sugar > 15) {
+                advice += LANG === 'zh' ? '血糖偏高，建議減少精緻碳水（如白飯、甜飲），增加蔬菜與蛋白質攝取。' : 'High glucose: reduce refined carbs (white rice, sugary drinks), increase vegetables & protein.';
+            } else if (sugar < 3.9) {
+                advice += LANG === 'zh' ? '血糖偏低，建議適量補充健康碳水（如全穀、香蕉）。' : 'Low glucose: add healthy carbs (whole grain, banana).';
+            } else {
+                advice += LANG === 'zh' ? '血糖正常，建議均衡飲食：多蔬菜、適量蛋白、少油少糖。' : 'Normal glucose: balanced diet, more vegetables, moderate protein, less sugar & oil.';
+            }
+            
+            if (weight > 80) {
+                advice += LANG === 'zh' ? ' 體重偏高，建議控制總熱量。' : ' Weight high: control total calories.';
+            } else if (weight < 50) {
+                advice += LANG === 'zh' ? ' 體重偏低，建議增加蛋白質。' : ' Weight low: increase protein.';
+            }
+            
+            document.getElementById('dietAdvice').textContent = advice;
+        }
+        
+        function exportCSV() {
+            const data = loadData();
+            if (data.length === 0) {
+                alert(i18n[LANG].noData);
+                return;
+            }
+            
+            const headers = LANG === 'zh'
+                ? ["日期", "體重", "上壓", "下壓", "心跳", "空腹血糖", "午前血糖", "午後血糖", "晚前血糖", "晚後血糖", "胰島素", "備註"]
+                : ["Date", "Weight(kg)", "Systolic", "Diastolic", "HR", "Fasting", "Pre-L", "Post-L", "Pre-D", "Post-D", "Insulin", "Notes"];
+            
+            let csv = '\uFEFF' + headers.join(",") + "\n";
+            data.forEach(r => {
+                csv += `${formatDateForDisplay(r.date)},${r.weight||''},${r.sysBP||''},${r.diaBP||''},${r.heartRate||''},${r.sugar1||''},${r.sugar2||''},${r.sugar3||''},${r.sugar4||''},${r.sugar5||''},"${r.insulin||''}","${r.notes||''}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `health_data_${todayStr}.csv`;
+            a.click();
+        }
+        
+        async function exportDoctorPDF() {
+            if (!checkPassword()) return;
+            
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (!startDate || !endDate) {
+                alert('Please select date range!');
+                return;
+            }
+            
+            const charts = ['sugarChart', 'bpChart', 'weightChart'];
+            const chartImages = await Promise.all(
+                charts.map(async id => {
+                    const canvas = document.getElementById(id);
+                    const img = await html2canvas(canvas, { backgroundColor: '#ffffff', scale: 1.2 });
+                    return img.toDataURL('png');
+                })
+            );
+            
+            const allData = loadData().sort((a, b) => new Date(b.date) - new Date(a.date));
+            const filteredData = allData.filter(row => {
+                const rowDate = new Date(row.date);
+                const start = new Date(startDate);
+                const end = new Date(endDate);
+                return rowDate >= start && rowDate <= end;
+            });
+            
+            if (filteredData.length === 0) {
+                alert('No data in selected date range!');
+                return;
+            }
+            
+            const stats = calculateStatsForReport(filteredData);
+            
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            
+            // --- Page 1: Glucose and BP Charts ---
+            pdf.setFontSize(20);
+            pdf.setTextColor(40, 167, 69);
+            pdf.text("Doctor Report - Health Data Table", 14, 20);
+            
+            pdf.setFontSize(10);
+            pdf.setTextColor(0, 0, 0);
+            pdf.text(`Report Date Range: ${formatDateForDisplay(startDate)} to ${formatDateForDisplay(endDate)}`, 14, 30);
+            pdf.text(`Total Records: ${stats.totalRecords}`, 14, 36);
+            pdf.text(`Statistics Summary: Avg Weight: ${stats.avgWeight} kg | Avg Glucose: ${stats.avgSugar} mmol/L | Abnormal Values: ${stats.abnormalCount}`, 14, 42);
+            
+            const imgWidth = 180;
+            const imgHeight = 90;
+            
+            // Glucose chart
+            pdf.addImage(chartImages[0], 'PNG', 15, 50, imgWidth, imgHeight);
+            pdf.setFontSize(14);
+            pdf.setTextColor(40, 167, 69);
+            pdf.text("Blood Glucose Trend & AI Prediction", 14, 48);
+            
+            // BP chart on same page
+            pdf.setFontSize(14);
+            pdf.setTextColor(40, 167, 69);
+            pdf.text("Blood Pressure Trend", 14, 150);
+            pdf.addImage(chartImages[1], 'PNG', 15, 155, imgWidth, imgHeight);
+            
+            // --- Page 2: Weight & Heart Rate Chart ---
+            pdf.addPage();
+            pdf.setFontSize(14);
+            pdf.setTextColor(40, 167, 69);
+            pdf.text("Weight & Heart Rate Trend", 14, 20);
+            pdf.addImage(chartImages[2], 'PNG', 15, 25, imgWidth, imgHeight);
+            
+            // --- Page 3+: History Data Table with Headers ---
+            function drawTableHeaders(pdf, yPos) {
+                const headers = ['Date', 'Weight', 'Systolic', 'Diastolic', 'HR', 'Fasting', 'Pre-L', 'Post-L', 'Pre-D', 'Post-D'];
+                const colWidth = 19;
+                pdf.setFontSize(8);
+                pdf.setTextColor(0, 0, 0);
+                headers.forEach((header, i) => {
+                    pdf.text(header, 14 + i * colWidth, yPos);
+                });
+            }
+            
+            pdf.addPage();
+            pdf.setFontSize(14);
+            pdf.setTextColor(40, 167, 69);
+            pdf.text("History Data", 14, 20);
+            
+            const startY = 30;
+            drawTableHeaders(pdf, startY);
+            
+            let yPos = startY + 8;
+            const rowHeight = 8;
+            
+            filteredData.slice(0, 100).forEach((row, index) => {
+                if (yPos > 280) {
+                    pdf.addPage();
+                    yPos = startY;
+                    drawTableHeaders(pdf, yPos);
+                    yPos += rowHeight;
+                }
+                
+                const values = [
+                    formatDateForDisplay(row.date),
+                    row.weight || '-',
+                    row.sysBP || '-',
+                    row.diaBP || '-',
+                    row.heartRate || '-',
+                    row.sugar1 || '-',
+                    row.sugar2 || '-',
+                    row.sugar3 || '-',
+                    row.sugar4 || '-',
+                    row.sugar5 || '-'
+                ];
+                
+                values.forEach((val, i) => {
+                    pdf.text(String(val), 14 + i * 19, yPos);
+                });
+                
+                yPos += rowHeight;
+            });
+            
+            const now = new Date();
+            const timestamp = now.toLocaleString('en-US');
+            pdf.setFontSize(8);
+            pdf.setTextColor(128, 128, 128);
+            pdf.text(`Generated: ${timestamp}`, 14, pdf.internal.pageSize.height - 10);
+            
+            pdf.save(`doctor_report_${todayStr}.pdf`);
+        }
+        
+        function calculateStatsForReport(data) {
+            let totalWeight = 0, weightCount = 0;
+            let totalSugar = 0, sugarCount = 0;
+            let abnormalCount = 0;
+            
+            data.forEach(row => {
+                const weight = parseFloat(row.weight);
+                if (!isNaN(weight) && weight > 0) {
+                    totalWeight += weight;
+                    weightCount++;
+                }
+                
+                ['sugar1', 'sugar2', 'sugar3', 'sugar4', 'sugar5'].forEach(sugar => {
+                    const val = parseFloat(row[sugar]);
+                    if (!isNaN(val) && val > 0) {
+                        totalSugar += val;
+                        sugarCount++;
+                        if (val > 15 || val < 3.9) abnormalCount++;
+                    }
+                });
+                
+                const ab = checkAbnormal(row);
+                if (Object.values(ab).some(v => v)) abnormalCount++;
+            });
+            
+            return {
+                avgWeight: weightCount > 0 ? (totalWeight / weightCount).toFixed(1) : '-',
+                avgSugar: sugarCount > 0 ? (totalSugar / sugarCount).toFixed(1) : '-',
+                abnormalCount,
+                totalRecords: data.length
+            };
+        }
+        
+        async function printCharts() {
+            const printWindow = window.open('', '_blank', 'width=900,height=700');
+            
+            const charts = ['sugarChart', 'bpChart', 'weightChart'];
+            const chartImages = await Promise.all(
+                charts.map(async id => {
+                    const canvas = document.getElementById(id);
+                    const img = await html2canvas(canvas, { backgroundColor: '#ffffff', scale: 1.2 });
+                    return img.toDataURL('png');
+                })
+            );
+            
+            const data = loadData().sort((a, b) => new Date(b.date) - new Date(a.date));
+            const stats = calculateStatsForReport(data);
+            
+            const printHTML = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${i18n[LANG].doctorReportTitle}</title>
+                    <style>
+                        @media print {
+                            body { margin: 0; padding: 10mm; }
+                            .no-print { display: none; }
+                            img { max-width: 100%; page-break-inside: avoid; }
+                            table { page-break-inside: avoid; }
+                        }
+                        body { font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif; margin: 20px; }
+                        h1 { color: #28a745; font-size: 24px; margin-bottom: 10px; }
+                        h2 { color: #495057; font-size: 18px; margin-top: 20px; }
+                        .info { margin-bottom: 15px; font-size: 12px; }
+                        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 10pt; }
+                        th, td { border: 1px solid #ddd; padding: 6px; text-align: center; }
+                        th { background: #f0f0f0; font-weight: bold; }
+                        .stats { background: #f8f9fa; padding: 10px; border-radius: 5px; margin: 15px 0; }
+                        .chart-container { margin: 20px 0; text-align: center; }
+                        .header-info { margin-bottom: 20px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header-info">
+                        <h1>${i18n[LANG].doctorReportTitle}</h1>
+                        <div class="info">
+                            <strong>${i18n[LANG].reportDateRange}:</strong> ${data.length > 0 ? formatDateForDisplay(data[data.length-1].date) : '-'} ${i18n[LANG].to} ${data.length > 0 ? formatDateForDisplay(data[0].date) : '-'}<br>
+                            <strong>${i18n[LANG].totalRecords}:</strong> ${stats.totalRecords}
+                        </div>
+                    </div>
+                    
+                    <div class="stats">
+                        <h2>${i18n[LANG].statsTitle}</h2>
+                        <p>
+                            ${i18n[LANG].avgWeight}: ${stats.avgWeight} kg | 
+                            ${i18n[LANG].avgSugar}: ${stats.avgSugar} mmol/L | 
+                            ${i18n[LANG].abnormalCount}: ${stats.abnormalCount}
+                        </p>
+                    </div>
+                    
+                    <h2>${i18n[LANG].chartTitleSugar}</h2>
+                    <div class="chart-container">
+                        <img src="${chartImages[0]}" alt="Glucose Chart">
+                    </div>
+                    
+                    <h2>${i18n[LANG].chartTitleBP}</h2>
+                    <div class="chart-container">
+                        <img src="${chartImages[1]}" alt="BP Chart">
+                    </div>
+                    
+                    <h2>${i18n[LANG].chartTitleWeight}</h2>
+                    <div class="chart-container">
+                        <img src="${chartImages[2]}" alt="Weight Chart">
+                    </div>
+                    
+                    <h2>${i18n[LANG].historyTitle}</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>${i18n[LANG].date}</th>
+                                <th>${i18n[LANG].weight}</th>
+                                <th>${i18n[LANG].sysBP}</th>
+                                <th>${i18n[LANG].diaBP}</th>
+                                <th>${i18n[LANG].heartRate}</th>
+                                <th>${i18n[LANG].sugar1}</th>
+                                <th>${i18n[LANG].sugar2}</th>
+                                <th>${i18n[LANG].sugar3}</th>
+                                <th>${i18n[LANG].sugar4}</th>
+                                <th>${i18n[LANG].sugar5}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.slice(0, 50).map(row => `
+                                <tr>
+                                    <td>${formatDateForDisplay(row.date)}</td>
+                                    <td>${row.weight || '-'}</td>
+                                    <td>${row.sysBP || '-'}</td>
+                                    <td>${row.diaBP || '-'}</td>
+                                    <td>${row.heartRate || '-'}</td>
+                                    <td>${row.sugar1 || '-'}</td>
+                                    <td>${row.sugar2 || '-'}</td>
+                                    <td>${row.sugar3 || '-'}</td>
+                                    <td>${row.sugar4 || '-'}</td>
+                                    <td>${row.sugar5 || '-'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    
+                    <div class="no-print" style="text-align:center;margin-top:30px;">
+                        <button onclick="window.print()" style="padding:10px 20px;font-size:14px;">${i18n[LANG].print}</button>
+                    </div>
+                    
+                    <script>
+                        window.onload = function() {
+                            setTimeout(() => {
+                                window.print();
+                                window.onafterprint = () => setTimeout(() => window.close(), 500);
+                            }, 500);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(printHTML);
+            printWindow.document.close();
+        }
+        
+        document.getElementById('sugar1').addEventListener('input', generateDietAdvice);
+        document.getElementById('weight').addEventListener('input', generateDietAdvice);
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            
+            renderTable();
+            updateStats();
+            generateDietAdvice();
+            
+            setTimeout(() => {
+                updateCharts();
+            }, 100);
+        });
+        
+        window.addEventListener('resize', function() {
+            if (chartsInitialized) {
+                setTimeout(() => {
+                    updateCharts();
+                }, 200);
+            }
+        });
+    </script>
+
+</body></html>
